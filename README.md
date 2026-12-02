@@ -39,4 +39,4 @@ python -I -m unittest discover -s tests
 - `@reboot`은 시각 기반 분석에서 제외합니다. 시스템 crontab의 사용자 필드(6번째 필드)는 지원하지 않습니다.
 - 서머타임·실제 실행 로그는 고려하지 않습니다.
 
-문서: [docs/](docs/)
+문서: [docs/](docs/) (데이터 정의서: [docs/06_데이터정의서.md](docs/06_데이터정의서.md))
