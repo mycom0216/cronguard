@@ -1,0 +1,13 @@
+# 겹침 예: 5분마다 도는 작업이 10분 걸림, 동시 실행 다수
+# dur=10m
+*/5 * * * * /opt/jobs/slow_import.sh
+# dur=45m
+0 * * * * /opt/jobs/long_etl.sh
+# dur=30m
+15 * * * * /opt/jobs/reindex.sh
+# dur=25m
+30 * * * * /opt/jobs/compact.sh
+# dur=40m
+10 * * * * /opt/jobs/ml_batch.sh
+# dur=1m
+*/10 * * * * /opt/jobs/ping.sh

@@ -1,0 +1,14 @@
+# 잘 분산된 예: 분 단위가 서로 다름, 소요시간 명시
+MAILTO=ops@example.com
+
+# dur=2m
+7 * * * * /opt/jobs/sync_users.sh
+# dur=5m
+23 * * * * /opt/jobs/refresh_cache.sh
+# dur=3m
+41 * * * * /opt/jobs/send_digest.sh
+# dur=20m
+13 2 * * * /opt/jobs/db_backup.sh
+# dur=10m
+37 3 * * 0 /opt/jobs/weekly_report.sh
+*/15 * * * * /opt/jobs/healthcheck.sh # dur=1m

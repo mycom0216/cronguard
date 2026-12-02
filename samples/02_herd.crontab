@@ -1,0 +1,10 @@
+# 정각 몰림 예: 대부분 0분 시작
+0 * * * * /opt/jobs/a_sync.sh
+0 * * * * /opt/jobs/b_report.sh
+0 * * * * /opt/jobs/c_cleanup.sh
+0 * * * * /opt/jobs/d_export.sh
+@daily /opt/jobs/e_backup.sh
+0 0 * * * /opt/jobs/f_rotate.sh
+0 0 * * * /opt/jobs/g_vacuum.sh
+@hourly /opt/jobs/h_metrics.sh
+30 6 * * 1-5 /opt/jobs/i_weekday_mail.sh

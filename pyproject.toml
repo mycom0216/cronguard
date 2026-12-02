@@ -1,0 +1,12 @@
+[project]
+name = "cronguard"
+version = "0.1.0"
+description = "CronGuard - crontab 부하 집중·충돌 분석기"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+cronguard = "cronguard.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
