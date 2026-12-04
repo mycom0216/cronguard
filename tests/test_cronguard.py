@@ -25,6 +25,15 @@ def rules(result):
     return {f.rule for f in result.findings}
 
 
+class TestDailyLoad(unittest.TestCase):
+    def test_multiday_load_and_midnight_wrap(self):
+        report = run("30 23 * * * job # dur=1500m", concurrency=2)
+        overlap = next(f for f in report.findings if f.rule == "CG004")
+        self.assertIn("2개", overlap.title)
+        self.assertIn("00:00", overlap.detail)
+        self.assertIn("60개", overlap.detail)
+
+
 class TestParser(unittest.TestCase):
     def test_field_star_step_range_list(self):
         self.assertEqual(len(parse_field("*", 0, 59)), 60)
@@ -42,6 +51,15 @@ class TestParser(unittest.TestCase):
         for bad in ("60", "*/0", "5-1", "a", "1,,2", ""):
             with self.assertRaises(CronParseError, msg=bad):
                 parse_field(bad, 0, 59)
+
+    def test_non_ascii_step_reports_line_and_keeps_valid_jobs(self):
+        r = parse_crontab("*/² 1 * * * a\n0 1 * * * b\n")
+        self.assertEqual([n for n, _ in r.errors], [1])
+        self.assertEqual(len(r.jobs), 1)
+
+    def test_overlong_step_reports_a_parse_error(self):
+        with self.assertRaises(CronParseError):
+            parse_field("*/" + "9" * 5000, 0, 59)
 
     def test_macros(self):
         r = parse_crontab("@daily a\n@hourly b\n@weekly c\n@monthly d\n@yearly e\n")

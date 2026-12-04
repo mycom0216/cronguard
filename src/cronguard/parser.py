@@ -28,8 +28,12 @@ def _val(token: str, names: dict | None) -> int:
     t = token.lower()
     if names and t in names:
         return names[t]
-    if t.isdigit():
-        return int(t)
+    if t.isascii() and t.isdecimal():
+        # Field values and steps are small integers. Avoid raw conversion errors
+        # from Python's integer digit limit on malformed cron input.
+        digits = t.lstrip("0") or "0"
+        if len(digits) <= 9:
+            return int(digits)
     raise CronParseError(f"잘못된 값: {token!r}")
 
 
@@ -42,9 +46,9 @@ def parse_field(spec: str, lo: int, hi: int, names: dict | None = None) -> froze
         base = part
         if "/" in part:
             base, s = part.split("/", 1)
-            if not s.isdigit() or int(s) == 0:
+            step = _val(s, None)
+            if step == 0:
                 raise CronParseError(f"잘못된 스텝: {part!r}")
-            step = int(s)
         if base == "*":
             start, end = lo, hi
         elif "-" in base:

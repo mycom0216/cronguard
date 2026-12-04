@@ -131,13 +131,24 @@ def analyze(jobs: list[Job], dow: int | None = None, herd: int = 3,
                 [j.line_no for j in active if 0 in j.minutes]))
 
     # CG003 자기 자신과 겹침 (소요시간 주석이 있는 작업만)
-    load = [0] * 1440
+    # Split each repeated interval into whole daily cycles and at most
+    # two contiguous partial ranges. This keeps long jobs exact without
+    # iterating over every minute of their running time.
+    load_change = [0] * 1441
+    whole_day_load = 0
     for j in active:
         r = runs[j.line_no]
         span = j.dur_min or 1
-        for t in r:
-            for k in range(span):
-                load[(t + k) % 1440] += 1
+        whole_days, remainder = divmod(span, 1440)
+        whole_day_load += whole_days * len(r)
+        if remainder:
+            for t in r:
+                end = t + remainder
+                load_change[t] += 1
+                load_change[min(end, 1440)] -= 1
+                if end > 1440:
+                    load_change[0] += 1
+                    load_change[end - 1440] -= 1
         if j.dur_min is None:
             continue
         if len(r) == 1:
@@ -150,6 +161,11 @@ def analyze(jobs: list[Job], dow: int | None = None, herd: int = 3,
                 f"{j.label}: 실행 간격 최소 {gap}분 < 예상 소요 {j.dur_min}분", [j.line_no]))
 
     # CG004 동시 실행 피크
+    load = []
+    running_load = whole_day_load
+    for change in load_change[:1440]:
+        running_load += change
+        load.append(running_load)
     peak_load = max(load) if active else 0
     peak_load_t = load.index(peak_load) if active else None
     if peak_load >= concurrency:
