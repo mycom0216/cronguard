@@ -37,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
                      concurrency=args.concurrency, max_shift=args.max_shift,
                      errors=parsed.errors, skipped=parsed.skipped)
     print(to_json(result) if args.format == "json" else to_markdown(result))
+    # 일부 줄에 파싱 오류가 있어도 분석 결과는 먼저 출력한다. 이 뒤에서 별도 오류 코드를 반환하므로 형식 오류와 심각도 임계값 초과를 자동화에서 구분할 수 있다.
     if parsed.errors:
         return 2
     top = max_severity(result)

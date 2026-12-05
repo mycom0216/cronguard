@@ -37,6 +37,7 @@ def _val(token: str, names: dict | None) -> int:
     raise CronParseError(f"잘못된 값: {token!r}")
 
 
+# cron의 한 필드를 가능한 정수 집합으로 펼친다. 예를 들어 쉼표는 선택 항목의 합집합이고 슬래시 뒤의 간격은 지정 범위 안에서만 적용된다.
 def parse_field(spec: str, lo: int, hi: int, names: dict | None = None) -> frozenset[int]:
     values: set[int] = set()
     for part in spec.split(","):
@@ -63,6 +64,7 @@ def parse_field(spec: str, lo: int, hi: int, names: dict | None = None) -> froze
     return frozenset(values)
 
 
+# 예상 실행 시간은 시작 시각과 다른 정보다. 초 단위를 분 단위 분석에 맞추어 올림하고, 메타데이터를 읽을 수 없으면 실행 시간 추정이 필요한 규칙에서 구분할 수 있게 None을 반환한다.
 def parse_duration(text: str) -> int | None:
     """`# dur=10m` / `dur=2h` / `dur=30s`(올림, 최소 1분) -> 분. 없으면 None."""
     m = _DUR.search(text)
@@ -110,6 +112,7 @@ class ParseResult:
     skipped: list   # (line_no, reason)
 
 
+# 줄 번호가 유지되어야 보고서에서 원본을 찾을 수 있다. 각 줄을 독립적으로 읽고 분석 불가한 형식과 실제 구문 오류를 따로 모아 나머지 작업은 계속 분석한다.
 def parse_crontab(text: str) -> ParseResult:
     jobs: list[Job] = []
     errors: list[tuple[int, str]] = []

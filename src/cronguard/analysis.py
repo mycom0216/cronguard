@@ -58,6 +58,7 @@ def _shifted_schedule(job: Job, d: int) -> str:
 
 
 def _suggest(jobs, runs, heat, involved, herd, max_shift):
+    # 제안은 원본 시작 히트맵을 수정하지 않는다. 별도 배열에서 현재 작업의 시작을 먼저 빼고 후보 분으로 옮겼을 때 최대 부하가 실제로 줄어드는지 비교한다.
     work = list(heat)
     out: list[Suggestion] = []
     by_line = {j.line_no: j for j in jobs}
@@ -71,6 +72,7 @@ def _suggest(jobs, runs, heat, involved, herd, max_shift):
             work[r] -= 1
         best = None
         for d in range(1, max_shift + 1):
+            # 분 필드만 바꾸는 제안이다. 후보가 59분을 넘으면 시 필드까지 바꿔야 하므로 여기서 탐색을 멈춰 원래의 시간 조건을 유지한다.
             if max(job.minutes) + d > 59:
                 break
             slots = [r + d for r in own]
@@ -139,6 +141,7 @@ def analyze(jobs: list[Job], dow: int | None = None, herd: int = 3,
     for j in active:
         r = runs[j.line_no]
         span = j.dur_min or 1
+        # 하루 이상 걸리는 작업은 24시간을 통째로 차지하는 몫과 남은 구간을 따로 계산한다. 남은 구간은 차이 배열에 시작 +1과 종료 -1을 쓰고, 자정을 지나면 0분부터 이어 붙인다.
         whole_days, remainder = divmod(span, 1440)
         whole_day_load += whole_days * len(r)
         if remainder:
@@ -162,6 +165,7 @@ def analyze(jobs: list[Job], dow: int | None = None, herd: int = 3,
 
     # CG004 동시 실행 피크
     load = []
+    # 차이 배열은 각 분에 몇 개가 시작하고 끝났는지만 저장한다. 이를 시간순으로 누적해야 그 분에 실제로 겹쳐 실행되는 작업 수가 나온다. heat의 같은 분 시작 수와는 다른 지표다.
     running_load = whole_day_load
     for change in load_change[:1440]:
         running_load += change

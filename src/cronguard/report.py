@@ -12,6 +12,7 @@ def _cell(v: int) -> str:
     return " " if v == 0 else "." if v == 1 else ":" if v == 2 else "*" if v <= 4 else "#"
 
 
+# 1440개 값을 24행으로 분리해 시간과 분으로 읽게 한다. 이 표는 시작 횟수이며, 실행 시간이 겹친 동시 실행 수는 별도 규칙·통계에 있다.
 def heatmap_text(heat: list[int]) -> str:
     lines = []
     for h in range(24):
