@@ -26,6 +26,7 @@ def rules(result):
 
 
 class TestDailyLoad(unittest.TestCase):
+    # 자정을 넘는 실행도 다음 요일의 자원을 점유한다. 하루씩 독립 계산하면 빠뜨리기 쉬운 경계다.
     def test_multiday_load_and_midnight_wrap(self):
         report = run("30 23 * * * job # dur=1500m", concurrency=2)
         overlap = next(f for f in report.findings if f.rule == "CG004")
@@ -52,6 +53,7 @@ class TestParser(unittest.TestCase):
             with self.assertRaises(CronParseError, msg=bad):
                 parse_field(bad, 0, 59)
 
+    # 한 줄의 잘못된 간격이 전체 검사를 중단시키지 않아야 한다. 오류 위치와 유효 작업 보존을 함께 본다.
     def test_non_ascii_step_reports_line_and_keeps_valid_jobs(self):
         r = parse_crontab("*/² 1 * * * a\n0 1 * * * b\n")
         self.assertEqual([n for n, _ in r.errors], [1])
