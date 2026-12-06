@@ -91,6 +91,8 @@ def _suggest(jobs, runs, heat, involved, herd, max_shift):
     return out, work
 
 
+# 크론 일정 비교 대상은 각 작업의 실행 시작 시각입니다. 같은 분에 몰린다는 표시는 실행 시간이 겹친다는 실측값은 아닙니다.
+# 실제 부하를 판단할 때는 작업 소요 시간과 배포 환경의 시간대도 별도로 확인하세요.
 def analyze(jobs: list[Job], dow: int | None = None, herd: int = 3,
             concurrency: int = 4, max_shift: int = 14,
             errors: list | None = None, skipped: list | None = None) -> Result:
